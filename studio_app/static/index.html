@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio AI Video Creator - Windows Desktop Edition</title>
+  <link rel="icon" type="image/png" href="/static/app_icon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
+            cinema: { 950: '#090d16', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
+    .glass-card { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .glass-header { background: rgba(9, 13, 22, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+  </style>
+</head>
+<body class="bg-cinema-950 text-slate-100 flex flex-col h-screen overflow-hidden font-sans select-none">
+
+  <!-- TOP APP BAR -->
+  <header class="glass-header h-16 flex items-center justify-between px-6 z-30 flex-shrink-0">
+    <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-2 text-indigo-400 font-bold text-xl tracking-wide">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+          <i class="fa-solid fa-clapperboard"></i>
+        </div>
+        <span>STUDIO <span class="text-white">AI</span></span>
+      </div>
+      <span class="bg-indigo-900/60 text-indigo-300 text-xs px-2.5 py-0.5 rounded-full border border-indigo-700/50">Desktop Edition</span>
+
+      <div class="h-6 w-px bg-slate-800 mx-2"></div>
+
+      <!-- Project Selector -->
+      <div class="flex items-center space-x-2">
+        <label class="text-xs text-slate-400"><i class="fa-solid fa-folder-open mr-1"></i>Dự án:</label>
+        <select id="selProject" onchange="onProjectChange()" class="bg-cinema-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-indigo-500 max-w-xs"></select>
+        <button onclick="openNewProjectModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1 font-medium transition shadow-lg shadow-indigo-600/20">
+          <i class="fa-solid fa-plus"></i><span>Tạo Dự Án</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Status & Tools -->
+    <div class="flex items-center space-x-4">
+      <!-- Muse Pool Indicator -->
+      <div id="musePoolStatus" onclick="switchTab('accounts')" class="cursor-pointer bg-cinema-800/80 hover:bg-cinema-700 border border-slate-700/80 rounded-lg px-3 py-1.5 flex items-center space-x-2 text-xs transition">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="txtMuseStatus" class="font-medium">Đang kiểm tra Muse...</span>
+      </div>
+
+      <button onclick="toggleConsole()" class="bg-cinema-800 hover:bg-cinema-700 border border-slate-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
+        <i class="fa-solid fa-terminal text-indigo-400"></i>
+        <span>Nhật Ký Terminal</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- LEFT SIDEBAR NAVIGATION -->
+    <aside class="w-64 bg-cinema-900/50 border-r border-slate-800 flex flex-col justify-between p-3 flex-shrink-0">
+      <nav class="space-y-1">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-indigo-600 text-white">
+          <i class="fa-solid fa-chart-pie w-5"></i><span>Tổng Quan & Kịch Bản</span>
+        </button>
+        <button onclick="switchTab('quick_video')" id="nav-quick_video" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-rose-400 hover:bg-cinema-800 hover:text-rose-300 border border-rose-500/20">
+          <i class="fa-solid fa-clapperboard w-5 text-rose-400"></i><span>Sinh Video Riêng Lẻ</span>
+        </button>
+        <button onclick="switchTab('characters')" id="nav-characters" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-cinema-800 hover:text-slate-200">
+          <i class="fa-solid fa-user-astronaut w-5"></i><span>Hồ Sơ Nhân Vật (char_ref)</span>
+        </button>
+        <button onclick="switchTab('videos')" id="nav-videos" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-cinema-800 hover:text-slate-200">
+          <i class="fa-solid fa-film w-5"></i><span>Sinh Video AI (N-Shot)</span>
+        </button>
+        <button onclick="switchTab('export')" id="nav-export" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-cinema-800 hover:text-slate-200">
+          <i class="fa-solid fa-photo-film w-5"></i><span>Dựng Master & Shorts</span>
+        </button>
+        <button onclick="switchTab('accounts')" id="nav-accounts" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-cinema-800 hover:text-slate-200">
+          <i class="fa-solid fa-users-gear w-5"></i><span>Tài Khoản Muse (Hạn Mức)</span>
+        </button>
+      </nav>
+
+      <!-- Quick Actions Card -->
+      <div class="glass-card rounded-xl p-3.5 space-y-2 border-indigo-900/30">
+        <div class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider flex items-center justify-between">
+          <span>Quy Trình Siêu Tốc</span>
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <button onclick="runAutoPipeline()" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-xs py-2 rounded-lg shadow-lg shadow-indigo-600/30 transition flex items-center justify-center space-x-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>CHẠY TỰ ĐỘNG TỪ A-Z</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT WORKSPACE -->
+    <main class="flex-1 overflow-y-auto p-6 space-y-6 bg-gradient-to-b from-cinema-950 via-cinema-900 to-cinema-950">
+
+      <!-- TAB 1: DASHBOARD & SCRIPT EDITOR -->
+      <section id="tab-dashboard" class="space-y-6">
+        <!-- Overview Stats -->
+        <div class="grid grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-4 flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center text-xl"><i class="fa-solid fa-layer-group"></i></div>
+            <div>
+              <div class="text-xs text-slate-400">Tổng Phân Cảnh</div>
+              <div id="statScenes" class="text-2xl font-bold text-white">—</div>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center text-xl"><i class="fa-solid fa-video"></i></div>
+            <div>
+              <div class="text-xs text-slate-400">Video Clips AI Đã Có</div>
+              <div id="statVideos" class="text-2xl font-bold text-white">—</div>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center text-xl"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <div class="text-xs text-slate-400">Master 1080p & Short</div>
+              <div id="statMaster" class="text-2xl font-bold text-white">—</div>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-xl"><i class="fa-solid fa-image"></i></div>
+            <div>
+              <div class="text-xs text-slate-400">Thumbnails Chuẩn SEO</div>
+              <div id="statThumbnails" class="text-2xl font-bold text-white">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Script Workspace -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-scroll text-indigo-400"></i>
+                <span>Biên Tập Kịch Bản (script.json)</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Hỗ trợ phân chia N-Shot linh hoạt, gắn nhân vật tham chiếu char_ref và thoại nhân vật</p>
+            </div>
+            <div class="flex items-center space-x-3">
+              <button onclick="triggerTTS()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition shadow-md shadow-indigo-600/20 flex items-center space-x-1.5">
+                <i class="fa-solid fa-microphone-lines"></i><span>Thu Âm VieNeu-TTS</span>
+              </button>
+              <button onclick="saveCurrentScript()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-xl font-medium transition shadow-md shadow-emerald-600/20 flex items-center space-x-1.5">
+                <i class="fa-solid fa-floppy-disk"></i><span>Lưu Kịch Bản</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Scene List Editor Container -->
+          <div id="scenesContainer" class="space-y-4 max-h-[600px] overflow-y-auto pr-2"></div>
+        </div>
+      </section>
+
+      
+
+      <!-- TAB 2: CHARACTER STUDIO -->
+      <section id="tab-characters" class="space-y-6 hidden">
+        <div class="glass-card rounded-2xl p-6 space-y-6">
+          <div class="border-b border-slate-800 pb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-user-astronaut text-indigo-400"></i>
+                <span>Phòng Thiết Kế Nhân Vật (Character Bible)</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Sinh ảnh nhân vật tham chiếu chuẩn điện ảnh. Hệ thống sẽ khóa tạo hình nhân vật xuyên suốt các cảnh mà không bị biến dạng</p>
+            </div>
+          </div>
+
+          <!-- Create New Character Form -->
+          <div class="grid grid-cols-3 gap-6">
+            <div class="col-span-1 glass-card bg-cinema-900/80 rounded-xl p-4 space-y-3 border-indigo-900/40">
+              <h3 class="text-sm font-semibold text-indigo-300"><i class="fa-solid fa-sparkles mr-1"></i>Sinh Nhân Vật Mới</h3>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Tên file nhận diện (vd: char_duong_gian.jpg):</label>
+                <input id="inCharName" type="text" placeholder="char_duong_gian.jpg" class="w-full bg-cinema-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Prompt mô tả tạo hình cố định (Tiếng Anh 8K):</label>
+                <textarea id="inCharPrompt" rows="5" placeholder="Epic cinematic portrait of a young heroic Vietnamese warrior, sharp eyes, wearing dark indigo traditional robes..." class="w-full bg-cinema-950 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
+              </div>
+              <button onclick="generateCharacter()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs py-2.5 rounded-lg transition shadow-md shadow-indigo-600/30 flex items-center justify-center space-x-1.5">
+                <i class="fa-solid fa-palette"></i><span>Sinh Ảnh Nhân Vật Bằng Muse</span>
+              </button>
+            </div>
+
+            <!-- Existing Characters Gallery -->
+            <div class="col-span-2 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-300">Bộ Ảnh Tham Chiếu Nhân Vật Hiện Có:</h3>
+              <div id="characterGallery" class="grid grid-cols-3 gap-4 max-h-[500px] overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+
+      <!-- TAB 3: VIDEO GENERATION HUB -->
+      <section id="tab-videos" class="space-y-6 hidden">
+        <div class="glass-card rounded-2xl p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-film text-indigo-400"></i>
+                <span>Trung Tâm Sinh Video AI (N-Shot Continuity)</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Tự động co giãn theo số tài khoản Muse, trích xuất Last Frame làm First Frame tiếp nối mượt mà 100%</p>
+            </div>
+            <button onclick="startVideoGeneration()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition shadow-lg shadow-emerald-600/30 flex items-center space-x-2">
+              <i class="fa-solid fa-play"></i><span>BẮT ĐẦU SINH 100% VIDEO MP4</span>
+            </button>
+          </div>
+
+          <!-- Video Grid Display -->
+          <div id="videoClipsGrid" class="grid grid-cols-4 gap-4 max-h-[600px] overflow-y-auto pr-2"></div>
+        </div>
+      </section>
+
+      
+
+      <!-- TAB 4: EXPORT & RENDERING -->
+      <section id="tab-export" class="space-y-6 hidden">
+        <div class="glass-card rounded-2xl p-6 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-photo-film text-indigo-400"></i>
+                <span>Dựng Phim Master 1080p, Short 9:16 & Thumbnails</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Mastering âm thanh chuẩn YouTube phát sóng -14 LUFS, Ducking -16dB, xuất Short dọc và Thumbnail chuẩn SEO</p>
+            </div>
+            <div class="flex items-center space-x-3">
+              <button onclick="triggerMasterRender()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center space-x-1.5">
+                <i class="fa-solid fa-video"></i><span>Dựng Master 1080p & Short</span>
+              </button>
+              <button onclick="triggerThumbnails()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-lg shadow-amber-600/30 flex items-center space-x-1.5">
+                <i class="fa-solid fa-image"></i><span>Tạo Thumbnail A/B</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rendered Video Previews -->
+          <div class="grid grid-cols-2 gap-6">
+            <!-- Master 16:9 Video -->
+            <div class="glass-card bg-cinema-900/80 rounded-2xl p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-white flex items-center justify-between">
+                <span><i class="fa-solid fa-desktop text-indigo-400 mr-1.5"></i>Video Master 1080p Clean (16:9)</span>
+                <span id="badgeMasterStatus" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Chưa dựng</span>
+              </h3>
+              <div id="playerMasterContainer" class="aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center border border-slate-800 text-slate-500 text-xs">
+                Chưa có video master
+              </div>
+            </div>
+
+            <!-- Short 9:16 Video -->
+            <div class="glass-card bg-cinema-900/80 rounded-2xl p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-white flex items-center justify-between">
+                <span><i class="fa-solid fa-mobile-screen text-indigo-400 mr-1.5"></i>YouTube Short (9:16 Dọc)</span>
+                <span id="badgeShortStatus" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Chưa dựng</span>
+              </h3>
+              <div id="playerShortContainer" class="h-64 bg-black rounded-xl overflow-hidden flex items-center justify-center border border-slate-800 text-slate-500 text-xs">
+                Chưa có video short
+              </div>
+            </div>
+          </div>
+
+          <!-- Thumbnails Preview -->
+          <div class="glass-card bg-cinema-900/80 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-white"><i class="fa-solid fa-images text-amber-400 mr-1.5"></i>Bộ Thumbnail A/B (1080p & 720p < 250KB)</h3>
+            <div id="thumbnailsPreviewContainer" class="grid grid-cols-4 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      
+
+      <!-- TAB 5: ACCOUNTS POOL -->
+      <section id="tab-accounts" class="space-y-6 hidden">
+        <div class="glass-card rounded-2xl p-6 space-y-6">
+          <div class="border-b border-slate-800 pb-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-users-gear text-indigo-400"></i>
+                <span>Quản Lý Bể Tài Khoản Muse (Account Pool)</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Tự động ngắt khi chạm hạn mức 24h, tự bật lại sau đúng 24h/1 tuần và báo động khi Cookie hết hạn</p>
+            </div>
+            <button onclick="refreshAccounts()" class="bg-cinema-800 hover:bg-cinema-700 text-slate-200 text-xs px-3.5 py-2 rounded-xl transition flex items-center space-x-1.5">
+              <i class="fa-solid fa-rotate-right"></i><span>Làm Mới</span>
+            </button>
+          </div>
+
+          <!-- Add Account Box -->
+          <div class="glass-card bg-cinema-900/60 rounded-xl p-4 space-y-3 border-indigo-900/30">
+            <h3 class="text-xs font-semibold text-indigo-300 uppercase tracking-wider"><i class="fa-solid fa-plus-circle mr-1"></i>Nạp Thêm Tài Khoản Mới</h3>
+            <div class="grid grid-cols-4 gap-3">
+              <input id="inAccLabel" type="text" placeholder="Tên nhãn (vd: muse-acc-vip)" class="bg-cinema-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+              <input id="inAccCookie" type="text" placeholder="Dán chuỗi Cookie Header (hatch_sess=...)" class="col-span-2 bg-cinema-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+              <button onclick="submitNewAccount()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-4 py-1.5 rounded-lg transition">Nạp Tài Khoản</button>
+            </div>
+          </div>
+
+          <!-- Accounts Cards Grid -->
+          <div id="accountsCardsGrid" class="grid grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: QUICK SINGLE VIDEO GENERATION -->
+      <section id="tab-quick_video" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center space-x-2">
+              <i class="fa-solid fa-clapperboard text-rose-400"></i>
+              <span>Studio Sinh Video Riêng Lẻ (Prompt-to-Video)</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Sinh video MP4 1080p điện ảnh trực tiếp từ Prompt mô tả theo yêu cầu của bạn, tùy chọn kèm ảnh khởi đầu hoặc không.</p>
+          </div>
+          <button onclick="loadQuickVideoHistory()" class="bg-cinema-800 hover:bg-cinema-700 text-slate-300 text-xs px-3 py-1.5 rounded-lg border border-slate-700 flex items-center space-x-1.5 transition">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Làm Mới Lịch Sử</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6">
+          <!-- Left Column: Input Form -->
+          <div class="col-span-7 glass-card rounded-2xl p-5 space-y-4 border-rose-900/30">
+            <div>
+              <label class="text-xs font-semibold text-slate-300 block mb-1.5 flex items-center justify-between">
+                <span><i class="fa-solid fa-pen-nib text-rose-400 mr-1.5"></i>Câu lệnh Prompt mô tả video:</span>
+                <span class="text-[11px] text-slate-500 font-normal">Hỗ trợ cả tiếng Việt hoặc tiếng Anh</span>
+              </label>
+              <textarea id="quickPrompt" rows="4" placeholder="Ví dụ: Cinematic slow-motion shot of a Vietnamese ancient general on horseback surveying a mist-covered river at sunrise, dramatic rim lighting, 8k..." class="w-full bg-cinema-950 border border-slate-700 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-rose-500 transition resize-none"></textarea>
+              
+              <!-- Quick Prompt Pills -->
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <span class="text-[11px] text-slate-500 mr-1 py-0.5">Gợi ý nhanh:</span>
+                <button onclick="setQuickPromptTemplate('battle')" class="text-[11px] bg-cinema-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">Chiến trận Lịch sử</button>
+                <button onclick="setQuickPromptTemplate('nature')" class="text-[11px] bg-cinema-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">Flycam Thiên nhiên 8K</button>
+                <button onclick="setQuickPromptTemplate('kids')" class="text-[11px] bg-cinema-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">Hoạt hình 3D Thiếu nhi</button>
+                <button onclick="setQuickPromptTemplate('scifi')" class="text-[11px] bg-cinema-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">Viễn tưởng Cyberpunk</button>
+              </div>
+            </div>
+
+            <!-- Parameters Grid -->
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-semibold text-slate-300 block mb-1.5">Tỷ lệ khung hình (Aspect Ratio):</label>
+                <select id="quickRatio" class="w-full bg-cinema-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
+                  <option value="16:9">16:9 (Màn hình ngang / YouTube 1080p)</option>
+                  <option value="9:16">9:16 (Màn hình dọc / TikTok & YouTube Shorts)</option>
+                  <option value="1:1">1:1 (Khung vuông / Facebook & Instagram)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-300 block mb-1.5">Thời lượng clip:</label>
+                <input type="text" value="10 Giây (Chuẩn Muse AI)" disabled class="w-full bg-cinema-950/60 border border-slate-800 rounded-lg p-2 text-xs text-slate-400 cursor-not-allowed">
+              </div>
+            </div>
+
+            <!-- Reference Image (Optional) -->
+            <div>
+              <label class="text-xs font-semibold text-slate-300 block mb-1.5 flex items-center justify-between">
+                <span><i class="fa-solid fa-image text-indigo-400 mr-1.5"></i>Ảnh tham chiếu khởi đầu (Tùy chọn - First Frame):</span>
+                <span id="quickRefStatus" class="text-[11px] text-slate-500">Không dùng ảnh (Khởi tạo từ text)</span>
+              </label>
+              <div class="flex items-center space-x-3">
+                <input id="quickRefInput" type="file" accept="image/*" onchange="onQuickRefSelected(event)" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:bg-cinema-800 file:text-slate-200 hover:file:bg-cinema-700 cursor-pointer">
+                <button id="btnClearQuickRef" onclick="clearQuickRef()" class="hidden text-xs text-rose-400 hover:text-rose-300">Xóa ảnh</button>
+              </div>
+              <div id="quickRefPreviewBox" class="mt-2 hidden">
+                <img id="quickRefPreviewImg" src="" class="h-24 rounded-lg border border-slate-700 object-cover">
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button id="btnSubmitQuickVideo" onclick="submitQuickVideo()" class="w-full bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-bold text-sm py-3 rounded-xl shadow-lg shadow-rose-600/30 transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-play"></i>
+              <span>BẮT ĐẦU SINH VIDEO AI</span>
+            </button>
+          </div>
+
+          <!-- Right Column: Player & Download -->
+          <div class="col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 border-slate-800">
+            <div>
+              <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2 flex items-center justify-between">
+                <span>Xem Trước Video Vừa Sinh</span>
+                <span id="quickVideoBadge" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">Sẵn sàng</span>
+              </h3>
+              
+              <!-- Video Screen Container -->
+              <div id="quickVideoDisplayArea" class="aspect-video bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center relative">
+                <div id="quickVideoPlaceholder" class="text-center p-6 space-y-2">
+                  <i class="fa-solid fa-film text-4xl text-slate-700"></i>
+                  <p class="text-xs text-slate-500">Video sẽ hiển thị tại đây sau khi sinh xong</p>
+                </div>
+                <div id="quickVideoLoading" class="hidden text-center p-6 space-y-3">
+                  <i class="fa-solid fa-circle-notch fa-spin text-4xl text-rose-500"></i>
+                  <p class="text-xs text-rose-300 font-medium">Muse AI đang sinh video... (Vui lòng đợi ~30-60s)</p>
+                </div>
+                <video id="quickVideoPlayer" controls loop autoplay class="w-full h-full object-contain hidden"></video>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div id="quickVideoActions" class="space-y-2 hidden">
+              <a id="btnDownloadQuickVideo" href="" download class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 rounded-lg flex items-center justify-center space-x-2 transition shadow-lg shadow-emerald-600/20">
+                <i class="fa-solid fa-download"></i>
+                <span>Tải Video MP4 Về Máy Tính</span>
+              </a>
+              <button onclick="copyQuickVideoPath()" class="w-full bg-cinema-800 hover:bg-cinema-700 text-slate-300 text-xs py-2 rounded-lg border border-slate-700 transition flex items-center justify-center space-x-1.5">
+                <i class="fa-solid fa-copy"></i>
+                <span id="txtCopyQuickPath">Sao chép đường dẫn file</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Grid -->
+        <div class="glass-card rounded-2xl p-5 space-y-4 border-slate-800">
+          <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-2">
+            <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
+            <span>Lịch Sử Video Riêng Lẻ Đã Sinh</span>
+          </h3>
+          <div id="quickVideoHistoryGrid" class="grid grid-cols-4 gap-4">
+            <div class="text-xs text-slate-500 col-span-4 py-4 text-center">Chưa có video nào trong lịch sử</div>
+          </div>
+        </div>
+      </section>
+
+
+      
+
+    </main>
+  </div>
+
+  <!-- CONSOLE / TERMINAL LOG DRAWER -->
+  <div id="consoleDrawer" class="fixed bottom-0 left-0 right-0 h-64 bg-cinema-950/95 border-t border-slate-800 z-50 flex flex-col transition-all duration-300 transform translate-y-full shadow-2xl">
+    <div class="h-9 bg-cinema-900 flex items-center justify-between px-4 border-b border-slate-800">
+      <div class="flex items-center space-x-2 text-xs font-medium text-slate-300">
+        <i class="fa-solid fa-terminal text-indigo-400"></i>
+        <span>Nhật Ký Thực Thi Thời Gian Thực (Live Console Log)</span>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button onclick="clearConsole()" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded hover:bg-slate-800">Xóa</button>
+        <button onclick="toggleConsole()" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="consoleLogs" class="flex-1 p-3 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1 bg-black/40"></div>
+  </div>
+
+  <!-- MODAL CREATE PROJECT -->
+  <div id="modalNewProject" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="glass-card bg-cinema-900 rounded-2xl p-6 w-[450px] space-y-4 border border-slate-700 shadow-2xl">
+      <h3 class="text-base font-bold text-white flex items-center space-x-2">
+        <i class="fa-solid fa-folder-plus text-indigo-400"></i>
+        <span>Khởi Tạo Dự Án Mới</span>
+      </h3>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Mã dự án (Slug, vd: lich_su_viet_nam):</label>
+          <input id="newProjSlug" type="text" placeholder="ten_du_an_khong_dau" class="w-full bg-cinema-950 border border-slate-700 rounded-lg p-2 text-white">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Tiêu đề dự án:</label>
+          <input id="newProjTitle" type="text" placeholder="Một ngày sống ở Việt Nam cách đây 1.000 năm" class="w-full bg-cinema-950 border border-slate-700 rounded-lg p-2 text-white">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Loại hình sản xuất:</label>
+          <select id="newProjMode" class="w-full bg-cinema-950 border border-slate-700 rounded-lg p-2 text-white">
+            <option value="documentary">Phim Tài Liệu Khoa Học / Lịch Sử (VieNeu-TTS + Phụ đề rời)</option>
+            <option value="kids">Hoạt Hình 3D YouTube Kids (Native Audio + Thoại nhân vật)</option>
+            <option value="novel">Phim Điện Ảnh Chuyển Thể Truyện Chữ (Character Bible)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1">Giọng đọc thuyết minh:</label>
+          <select id="newProjVoice" class="w-full bg-cinema-950 border border-slate-700 rounded-lg p-2 text-white">
+            <option value="Thiện Minh">⭐ Thiện Minh (Nam · Bắc · Giọng đọc tài liệu)</option>
+            <option value="Thiền Tâm Đức">⭐ Thiền Tâm Đức (Nam · Bắc · Kể chuyện sâu lắng)</option>
+            <option value="Trúc Ly">⭐ Trúc Ly (Nữ · Bắc · Tự nhiên trong trẻo)</option>
+            <option value="Thùy Dung">⭐ Thùy Dung (Nữ · Nam · Tin tức)</option>
+            <option value="Quốc Tuấn">Quốc Tuấn (Nam · Bắc · Dứt khoát)</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-800">
+        <button onclick="closeNewProjectModal()" class="px-3.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white">Hủy</button>
+        <button onclick="submitNewProject()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-4 py-2 rounded-lg">Khởi Tạo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    const API_BASE = "http://127.0.0.1:18620";
+    let CURRENT_PROJECT = null;
+    let SCRIPT_DATA = [];
+
+    // --- Tab Switching ---
+    function switchTab(tabId) {
+      const tabs = ['dashboard', 'quick_video', 'characters', 'videos', 'export', 'accounts'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabId);
+        if (nav) {
+          if (t === tabId) {
+            nav.className = t === 'quick_video' 
+              ? "w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-rose-600 text-white shadow-lg shadow-rose-600/30"
+              : "w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-indigo-600 text-white";
+          } else {
+            nav.className = t === 'quick_video'
+              ? "w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-rose-400 hover:bg-cinema-800 hover:text-rose-300 border border-rose-500/20"
+              : "w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-cinema-800 hover:text-slate-200";
+          }
+        }
+      });
+      if (tabId === 'accounts') refreshAccounts();
+      if (tabId === 'quick_video') loadQuickVideoHistory();
+    }
+
+    // --- Quick Single Video Studio Logic ---
+    let quickRefBase64 = null;
+    let currentQuickVideoPath = null;
+
+    function setQuickPromptTemplate(type) {
+      const t = {
+        battle: "Epic cinematic battle clash between two ancient warriors in heavy bronze armor with glowing swords, sparks flying, dark stormy sky, cinematic dust, dramatic lighting, 8k unreal engine 5",
+        nature: "Cinematic slow-motion drone flyover across towering emerald limestone mountains rising from misty turquoise waters at golden hour, hyper-realistic 8k",
+        kids: "Cute 3D animated fluffy baby bunny happily jumping in a colorful magical candy forest, bright sunlight, playful expression, Pixar Disney style 3D animation",
+        scifi: "Cyberpunk futuristic flying car soaring through neon-lit skyscraper canyons in heavy rain at midnight, reflections on wet chrome, ultra-detailed 8k"
+      };
+      if (t[type]) document.getElementById('quickPrompt').value = t[type];
+    }
+
+    function onQuickRefSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        quickRefBase64 = e.target.result;
+        document.getElementById('quickRefPreviewImg').src = quickRefBase64;
+        document.getElementById('quickRefPreviewBox').classList.remove('hidden');
+        document.getElementById('btnClearQuickRef').classList.remove('hidden');
+        document.getElementById('quickRefStatus').textContent = `Đã chọn ảnh (${file.name})`;
+        document.getElementById('quickRefStatus').className = "text-[11px] text-emerald-400";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearQuickRef() {
+      quickRefBase64 = null;
+      document.getElementById('quickRefInput').value = "";
+      document.getElementById('quickRefPreviewBox').classList.add('hidden');
+      document.getElementById('btnClearQuickRef').classList.add('hidden');
+      document.getElementById('quickRefStatus').textContent = "Không dùng ảnh (Khởi tạo từ text)";
+      document.getElementById('quickRefStatus').className = "text-[11px] text-slate-500";
+    }
+
+    async function submitQuickVideo() {
+      const prompt = document.getElementById('quickPrompt').value.trim();
+      if (!prompt) {
+        alert("Vui lòng nhập Prompt mô tả video!");
+        return;
+      }
+      const ratio = document.getElementById('quickRatio').value;
+
+      const btn = document.getElementById('btnSubmitQuickVideo');
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+
+      document.getElementById('quickVideoPlaceholder').classList.add('hidden');
+      document.getElementById('quickVideoPlayer').classList.add('hidden');
+      document.getElementById('quickVideoLoading').classList.remove('hidden');
+      document.getElementById('quickVideoActions').classList.add('hidden');
+      document.getElementById('quickVideoBadge').textContent = "Đang xử lý...";
+      document.getElementById('quickVideoBadge').className = "text-[10px] bg-rose-900/60 text-rose-300 px-2 py-0.5 rounded-full animate-pulse";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/quick_video/generate`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            prompt: prompt,
+            aspect_ratio: ratio,
+            reference_image_b64: quickRefBase64
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi sinh video");
+
+        currentQuickVideoPath = data.path;
+        const player = document.getElementById('quickVideoPlayer');
+        player.src = `${API_BASE}${data.video_url}`;
+        player.classList.remove('hidden');
+        document.getElementById('quickVideoLoading').classList.add('hidden');
+
+        const dlBtn = document.getElementById('btnDownloadQuickVideo');
+        dlBtn.href = `${API_BASE}${data.video_url}`;
+        dlBtn.setAttribute('download', data.filename);
+        document.getElementById('quickVideoActions').classList.remove('hidden');
+
+        document.getElementById('quickVideoBadge').textContent = "Thành công!";
+        document.getElementById('quickVideoBadge').className = "text-[10px] bg-emerald-900/60 text-emerald-300 px-2 py-0.5 rounded-full";
+
+        loadQuickVideoHistory();
+      } catch (err) {
+        alert("Lỗi: " + err.message);
+        document.getElementById('quickVideoLoading').classList.add('hidden');
+        document.getElementById('quickVideoPlaceholder').classList.remove('hidden');
+        document.getElementById('quickVideoBadge').textContent = "Lỗi";
+        document.getElementById('quickVideoBadge').className = "text-[10px] bg-red-900/60 text-red-300 px-2 py-0.5 rounded-full";
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+      }
+    }
+
+    async function loadQuickVideoHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/api/quick_video/history`);
+        const data = await res.json();
+        const grid = document.getElementById('quickVideoHistoryGrid');
+        if (!data.videos || data.videos.length === 0) {
+          grid.innerHTML = '<div class="text-xs text-slate-500 col-span-4 py-4 text-center">Chưa có video nào trong lịch sử</div>';
+          return;
+        }
+        grid.innerHTML = data.videos.map(v => `
+          <div class="glass-card bg-cinema-900/60 rounded-xl overflow-hidden border border-slate-800 space-y-2 p-2">
+            <video src="${API_BASE}${v.url}" controls class="w-full aspect-video rounded-lg object-cover bg-black"></video>
+            <div class="flex items-center justify-between text-[11px] px-1 text-slate-400">
+              <span class="truncate max-w-[120px] font-mono">${v.filename}</span>
+              <span>${v.size_kb} KB</span>
+            </div>
+            <a href="${API_BASE}${v.url}" download="${v.filename}" class="block text-center bg-cinema-800 hover:bg-cinema-700 text-indigo-300 text-xs py-1 rounded transition">
+              <i class="fa-solid fa-download mr-1"></i>Tải về
+            </a>
+          </div>
+        `).join('');
+      } catch(err) {}
+    }
+
+    function copyQuickVideoPath() {
+      if (currentQuickVideoPath) {
+        navigator.clipboard.writeText(currentQuickVideoPath);
+        const txt = document.getElementById('txtCopyQuickPath');
+        txt.textContent = "Đã chép!";
+        setTimeout(() => txt.textContent = "Sao chép đường dẫn file", 2000);
+      }
+    }
+
+    // --- Console Log Drawer ---
+    let isConsoleOpen = false;
+    function toggleConsole() {
+      isConsoleOpen = !isConsoleOpen;
+      const drawer = document.getElementById('consoleDrawer');
+      drawer.style.transform = isConsoleOpen ? 'translateY(0)' : 'translateY(100%)';
+    }
+    function appendLog(line) {
+      const el = document.getElementById('consoleLogs');
+      const p = document.createElement('div');
+      p.textContent = line;
+      el.appendChild(p);
+      el.scrollTop = el.scrollHeight;
+    }
+    function clearConsole() {
+      document.getElementById('consoleLogs').innerHTML = '';
+    }
+
+    // Connect SSE Log Stream
+    function initLogStream() {
+      const evt = new EventSource(`${API_BASE}/api/logs/stream`);
+      evt.onmessage = function(e) {
+        try {
+          const d = JSON.parse(e.data);
+          if (d.log) appendLog(d.log);
+        } catch(err) {}
+      };
+    }
+
+    // --- Load System Status ---
+    async function checkSystemStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/system/status`);
+        const data = await res.json();
+        const txt = document.getElementById('txtMuseStatus');
+        if (data.active_accounts > 0) {
+          txt.textContent = `${data.active_accounts} Acc Muse Hoạt Động`;
+          txt.className = "text-emerald-400 font-medium";
+        } else if (data.cooldown_accounts && data.cooldown_accounts.length > 0) {
+          txt.textContent = `Tạm Nghỉ 24h (${data.cooldown_accounts.length} acc)`;
+          txt.className = "text-amber-400 font-medium";
+        } else {
+          txt.textContent = `Chưa có Acc Muse`;
+          txt.className = "text-red-400 font-medium";
+        }
+      } catch(e) {
+        document.getElementById('txtMuseStatus').textContent = "Server Offline";
+      }
+    }
+
+    // --- Load Projects ---
+    async function loadProjects() {
+      try {
+        const res = await fetch(`${API_BASE}/api/projects`);
+        const data = await res.json();
+        const sel = document.getElementById('selProject');
+        sel.innerHTML = '';
+        data.projects.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.slug;
+          opt.textContent = `${p.slug} (${p.videos_ready}/${p.total_shots_needed} clips)`;
+          sel.appendChild(opt);
+        });
+        if (data.projects.length > 0) {
+          CURRENT_PROJECT = data.projects[0].slug;
+          loadCurrentProjectDetails();
+        }
+      } catch(e) {
+        appendLog("Lỗi tải danh sách dự án: " + e);
+      }
+    }
+
+    function onProjectChange() {
+      CURRENT_PROJECT = document.getElementById('selProject').value;
+      loadCurrentProjectDetails();
+    }
+
+    // --- Load Project Details ---
+    async function loadCurrentProjectDetails() {
+      if (!CURRENT_PROJECT) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/projects/${CURRENT_PROJECT}`);
+        const data = await res.json();
+        
+        // Update Stats
+        document.getElementById('statScenes').textContent = data.script.length;
+        document.getElementById('statVideos').textContent = `${data.meta.videos_ready} / ${data.meta.total_shots_needed}`;
+        document.getElementById('statMaster').textContent = data.meta.master_ready ? "ĐÃ XUẤT" : "Chưa có";
+        document.getElementById('statThumbnails').textContent = data.meta.thumbnails.length;
+
+        SCRIPT_DATA = data.script;
+        renderScriptEditor(data.script);
+        renderVideoClipsGrid(data.script, data.assets.videos);
+        renderCharacterGallery(data.assets.images);
+        renderExportTab(data.meta);
+      } catch(e) {
+        appendLog("Lỗi tải thông tin dự án: " + e);
+      }
+    }
+
+    // --- Render Script Editor ---
+    function renderScriptEditor(scenes) {
+      const container = document.getElementById('scenesContainer');
+      container.innerHTML = '';
+      scenes.forEach((sc, idx) => {
+        const div = document.createElement('div');
+        div.className = "bg-cinema-900/90 border border-slate-800 rounded-xl p-4 space-y-3";
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wide">Phân Cảnh ${idx + 1}: ${sc.id}</span>
+            <input type="text" value="${sc.title || ''}" onchange="updateSceneTitle(${idx}, this.value)" class="bg-cinema-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-white w-72">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-0.5">Lời Thuyết Minh / Thoại Nhân Vật:</label>
+            <textarea rows="2" onchange="updateSceneNarration(${idx}, this.value)" class="w-full bg-cinema-950 border border-slate-700 rounded-lg p-2 text-xs text-slate-200">${sc.narration || ''}</textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[11px] text-slate-400 block font-semibold">Video Shots (${sc.shots.length} clips):</label>
+            ${sc.shots.map((sh, sidx) => `
+              <div class="flex items-center space-x-2 bg-cinema-950/70 p-2 rounded-lg border border-slate-800/80">
+                <span class="text-[11px] text-slate-400 w-16">Shot ${sidx}:</span>
+                <input type="text" value="${sh.prompt || ''}" onchange="updateShotPrompt(${idx}, ${sidx}, this.value)" class="flex-1 bg-transparent border-0 text-xs text-slate-300 focus:outline-none" placeholder="Prompt tiếng Anh...">
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function updateSceneTitle(idx, val) { SCRIPT_DATA[idx].title = val; }
+    function updateSceneNarration(idx, val) { SCRIPT_DATA[idx].narration = val; }
+    function updateShotPrompt(sidx, shotIdx, val) { SCRIPT_DATA[sidx].shots[shotIdx].prompt = val; }
+
+    async function saveCurrentScript() {
+      if (!CURRENT_PROJECT) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/projects/${CURRENT_PROJECT}/script`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({scenes: SCRIPT_DATA})
+        });
+        const data = await res.json();
+        alert("Đã lưu kịch bản thành công!");
+      } catch(e) {
+        alert("Lỗi lưu kịch bản: " + e);
+      }
+    }
+
+    // --- Render Video Clips Grid ---
+    function renderVideoClipsGrid(scenes, existingVideos) {
+      const container = document.getElementById('videoClipsGrid');
+      container.innerHTML = '';
+      scenes.forEach((sc, sidx) => {
+        sc.shots.forEach((sh, shidx) => {
+          const mp4Name = sh.img;
+          const isDone = existingVideos.includes(mp4Name);
+          const card = document.createElement('div');
+          card.className = `glass-card bg-cinema-900/90 rounded-xl p-3 space-y-2 border ${isDone ? 'border-emerald-600/40' : 'border-slate-800'}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-300">${sc.id} - S${shidx}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] ${isDone ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700/50' : 'bg-slate-800 text-slate-400'}">${isDone ? 'Đã có video' : 'Chưa có'}</span>
+            </div>
+            <div class="aspect-video bg-black rounded-lg overflow-hidden flex items-center justify-center cursor-pointer relative group" onclick="${isDone ? `playMediaVideo('${CURRENT_PROJECT}', 'videos', '${mp4Name}')` : ''}">
+              ${isDone ? `
+                <video src="${API_BASE}/media/${CURRENT_PROJECT}/videos/${mp4Name}" class="w-full h-full object-cover" muted></video>
+                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-play text-white text-xl"></i></div>
+              ` : `
+                <i class="fa-solid fa-video-slash text-slate-600 text-xl"></i>
+              `}
+            </div>
+            <p class="text-[10px] text-slate-400 truncate" title="${sh.prompt}">${sh.prompt}</p>
+          `;
+          container.appendChild(card);
+        });
+      });
+    }
+
+    // --- Character Gallery ---
+    function renderCharacterGallery(images) {
+      const container = document.getElementById('characterGallery');
+      container.innerHTML = '';
+      images.forEach(img => {
+        const div = document.createElement('div');
+        div.className = "glass-card bg-cinema-950 rounded-xl overflow-hidden border border-slate-800 p-2 space-y-2";
+        div.innerHTML = `
+          <img src="${API_BASE}/media/${CURRENT_PROJECT}/images/${img}" class="w-full aspect-video object-cover rounded-lg">
+          <div class="text-[11px] font-mono text-slate-300 truncate">${img}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function generateCharacter() {
+      const name = document.getElementById('inCharName').value.trim();
+      const prompt = document.getElementById('inCharPrompt').value.trim();
+      if (!name || !prompt) return alert("Vui lòng điền tên file và prompt nhân vật!");
+      appendLog(`[MUSE] Đang sinh ảnh nhân vật ${name}...`);
+      try {
+        const res = await fetch(`${API_BASE}/api/projects/${CURRENT_PROJECT}/generate_character`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({name: name, prompt: prompt, aspect_ratio: "16:9"})
+        });
+        const data = await res.json();
+        alert("Sinh ảnh nhân vật thành công!");
+        loadCurrentProjectDetails();
+      } catch(e) {
+        alert("Lỗi: " + e);
+      }
+    }
+
+    // --- Video Player Modal Helper ---
+    function playMediaVideo(slug, subfolder, file) {
+      const url = `${API_BASE}/media/${slug}/${subfolder}/${file}`;
+      window.open(url, '_blank');
+    }
+
+    // --- Export Previews ---
+    function renderExportTab(meta) {
+      const pMaster = document.getElementById('playerMasterContainer');
+      const bMaster = document.getElementById('badgeMasterStatus');
+      if (meta.master_ready && meta.master_file) {
+        bMaster.textContent = "Hoàn tất";
+        bMaster.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700/50";
+        pMaster.innerHTML = `<video src="${API_BASE}/media/${CURRENT_PROJECT}/output/${meta.master_file}" controls class="w-full h-full object-contain"></video>`;
+      }
+
+      const pShort = document.getElementById('playerShortContainer');
+      const bShort = document.getElementById('badgeShortStatus');
+      if (meta.short_ready && meta.short_file) {
+        bShort.textContent = "Hoàn tất";
+        bShort.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700/50";
+        pShort.innerHTML = `<video src="${API_BASE}/media/${CURRENT_PROJECT}/output/${meta.short_file}" controls class="h-full object-contain"></video>`;
+      }
+
+      const tCont = document.getElementById('thumbnailsPreviewContainer');
+      tCont.innerHTML = '';
+      meta.thumbnails.forEach(th => {
+        const div = document.createElement('div');
+        div.className = "rounded-lg overflow-hidden border border-slate-800 space-y-1";
+        div.innerHTML = `
+          <img src="${API_BASE}/media/${CURRENT_PROJECT}/output/${th}" class="w-full aspect-video object-cover">
+          <div class="text-[10px] text-slate-400 p-1 text-center font-mono">${th}</div>
+        `;
+        tCont.appendChild(div);
+      });
+    }
+
+    // --- Action Triggers ---
+    async function triggerTTS() {
+      if (!confirm("Bắt đầu thu âm VieNeu-TTS cho toàn bộ kịch bản?")) return;
+      toggleConsole();
+      await fetch(`${API_BASE}/api/projects/${CURRENT_PROJECT}/generate_voice`, {method: 'POST'});
+    }
+
+    async function startVideoGeneration() {
+      if (!confirm("Bắt đầu sinh 100% video clip AI (N-Shot Parallel)?")) return;
+      toggleConsole();
+      await fetch(`${API_BASE}/api/projects/${CURRENT_PROJECT}/generate_videos`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({})
+      });
+    }
+
+    async function triggerMasterRender() {
+      if (!confirm("Bắt đầu dựng Master 1080p và YouTube Short 9:16?")) return;
+      toggleConsole();
+      await fetch(`${API_BASE}/api/projects/${CURRENT_PROJECT}/render_master`, {method: 'POST'});
+    }
+
+    async function triggerThumbnails() {
+      toggleConsole();
+      await fetch(`${API_BASE}/api/projects/${CURRENT_PROJECT}/generate_thumbnails`, {method: 'POST'});
+      loadCurrentProjectDetails();
+    }
+
+    async function runAutoPipeline() {
+      if (!confirm("Bạn có muốn chạy TỰ ĐỘNG TOÀN BỘ QUY TRÌNH (TTS -> Sinh Video -> Dựng Master -> Thumbnails) không?")) return;
+      toggleConsole();
+      await triggerTTS();
+      await startVideoGeneration();
+    }
+
+    // --- Accounts Management ---
+    async function refreshAccounts() {
+      try {
+        const res = await fetch(`${API_BASE}/api/system/status`);
+        const data = await res.json();
+        const grid = document.getElementById('accountsCardsGrid');
+        grid.innerHTML = '';
+        data.accounts.forEach(acc => {
+          const card = document.createElement('div');
+          const isCooldowned = acc.cooldown_until && acc.cooldown_until > Date.now()/1000;
+          card.className = "glass-card bg-cinema-900/80 rounded-xl p-4 border border-slate-800 space-y-2";
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-sm">${acc.label || acc.id}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${acc.enabled ? 'bg-emerald-900 text-emerald-300' : isCooldowned ? 'bg-amber-900 text-amber-300' : 'bg-red-900 text-red-300'}">${acc.enabled ? 'Đang Bật' : isCooldowned ? 'Tạm Nghỉ' : 'Đã Tắt'}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono">ID: ${acc.id}</div>
+            <div class="text-[11px] text-slate-300">${acc.note || 'Không có ghi chú'}</div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch(e) {
+        appendLog("Lỗi tải accounts: " + e);
+      }
+    }
+
+    async function submitNewAccount() {
+      const label = document.getElementById('inAccLabel').value.trim();
+      const cookie = document.getElementById('inAccCookie').value.trim();
+      if (!cookie) return alert("Vui lòng dán chuỗi Cookie Header!");
+      try {
+        await fetch(`${API_BASE}/api/accounts/add`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({cookie_header: cookie, label: label})
+        });
+        alert("Đã thêm tài khoản thành công!");
+        refreshAccounts();
+        checkSystemStatus();
+      } catch(e) {
+        alert("Lỗi thêm tài khoản: " + e);
+      }
+    }
+
+    // --- Modal Create Project ---
+    function openNewProjectModal() { document.getElementById('modalNewProject').classList.remove('hidden'); }
+    function closeNewProjectModal() { document.getElementById('modalNewProject').classList.add('hidden'); }
+    async function submitNewProject() {
+      const slug = document.getElementById('newProjSlug').value.trim();
+      const title = document.getElementById('newProjTitle').value.trim();
+      const mode = document.getElementById('newProjMode').value;
+      const voice = document.getElementById('newProjVoice').value;
+      if (!slug || !title) return alert("Vui lòng điền mã và tiêu đề dự án!");
+      try {
+        await fetch(`${API_BASE}/api/projects/create`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({slug, title, mode, voice})
+        });
+        closeNewProjectModal();
+        await loadProjects();
+      } catch(e) {
+        alert("Lỗi tạo dự án: " + e);
+      }
+    }
+
+    // --- Initialization ---
+    window.onload = function() {
+      initLogStream();
+      checkSystemStatus();
+      loadProjects();
+      setInterval(checkSystemStatus, 10000);
+    };
+  </script>
+</body>
+</html>

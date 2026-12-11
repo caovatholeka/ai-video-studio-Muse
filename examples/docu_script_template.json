@@ -1,0 +1,36 @@
+[
+  {
+    "id": "scene_01",
+    "title": "Ánh sáng lạ giữa màn đêm sâu thẳm",
+    "narration": "Khi màn đêm buông xuống và bạn tắt hết mọi nguồn sáng trong phòng, đôi mắt người chỉ nhìn thấy một màu đen đặc quánh. Thế nhưng, các máy ảnh siêu nhạy lượng tử lại ghi nhận một sự thật gây sửng sốt: cơ thể con người đang thực sự phát ra ánh sáng nhìn thấy được mỗi giây.",
+    "shots": [
+      {
+        "img": "scene_01_shot_0.mp4",
+        "motion": "slow_push",
+        "prompt": "Cinematic 16:9 dark quantum laboratory room at night, ultra-sensitive cryogenic scientific camera lens glowing softly with cool blue indicator light aimed into a pitch-black observation chamber, dramatic moody lighting, photorealistic 8k --ar 16:9"
+      },
+      {
+        "img": "scene_01_shot_1.mp4",
+        "motion": "orbit",
+        "prompt": "Continuing seamlessly from the previous frame, a faint ethereal blue-gold bioluminescent photon shimmer gently outlining a calm human silhouette inside total pitch darkness as photon counters pulse softly, photorealistic 8k --ar 16:9"
+      }
+    ]
+  },
+  {
+    "id": "scene_02",
+    "title": "Nguồn gốc của Biophotons trong tế bào",
+    "narration": "Hiện tượng kỳ lạ này được giới vật lý sinh học gọi là phát quang sinh học cực yếu, hay Biophoton. Nó không liên quan gì đến nhiệt độ cơ thể hay tia hồng ngoại, mà sinh ra trực tiếp từ phản ứng oxy hóa bên trong ti thể khi tế bào hô hấp và tạo năng lượng.",
+    "shots": [
+      {
+        "img": "scene_02_shot_0.mp4",
+        "motion": "macro",
+        "prompt": "Cinematic 16:9 microscopic 3D cellular visualization inside a living biological mitochondrion, delicate golden energy sparks colliding with oxygen molecules and emitting tiny glowing sapphire photon particles into dark fluid, photorealistic 8k --ar 16:9"
+      },
+      {
+        "img": "scene_02_shot_1.mp4",
+        "motion": "pull_back",
+        "prompt": "Continuing smoothly outward through glowing semi-transparent biological membranes as streams of microscopic blue-white biophoton light pulses drift upward smoothly, photorealistic 8k --ar 16:9"
+      }
+    ]
+  }
+]

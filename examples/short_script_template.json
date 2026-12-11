@@ -1,0 +1,70 @@
+[
+  {
+    "id": "scene_01",
+    "title": "Mở đầu gây sốc (Shock Hook)",
+    "narration": "Có thể bạn chưa biết... ngay lúc này, dưới làn nước băng giá âm độ ở Bắc Cực, có một con cá mập vẫn đang chậm rãi bơi lội dù nó đã ra đời từ hàng trăm năm trước. Đó là cá mập Greenland, loài động vật có xương sống sống thọ nhất hành tinh với tuổi đời có thể chạm mốc bốn trăm năm.",
+    "shots": [
+      {
+        "img": "scene_01_shot_0.mp4",
+        "motion": "slow_push",
+        "prompt": "Vertical 9:16 crystal clear underwater footage, a massive ancient Greenland shark gliding silently through icy dark Arctic ocean depths, scarred weathered skin, pale eye, ethereal blue light rays piercing from sea ice above, slow tracking shot, authentic wildlife cinematography, strictly natural animal anatomy, no text, no watermark --ar 9:16"
+      },
+      {
+        "img": "scene_01_shot_1.mp4",
+        "motion": "close_up",
+        "prompt": "Vertical 9:16 cinematic underwater close-up continuing smoothly as the Greenland shark passes close to camera in deep cold water, subtle gill movements, floating ice particles, authentic wildlife cinematography, no text, no watermark --ar 9:16"
+      }
+    ]
+  },
+  {
+    "id": "scene_02",
+    "title": "Cơ chế ẩn giấu (Hidden Mechanism)",
+    "narration": "Bí mật giúp cá mập Greenland trường thọ nằm ở nhịp sống cực kỳ chậm chạp dưới đáy biển sâu lạnh lẽo. Môi trường nước gần như đóng băng khiến trao đổi chất giảm xuống mức tối thiểu. Mỗi năm cơ thể dài thêm chưa đầy một centimet, và phải mất tới một trăm năm mươi năm mới trưởng thành.",
+    "shots": [
+      {
+        "img": "scene_02_shot_0.mp4",
+        "motion": "slow_track",
+        "prompt": "Vertical 9:16 deep Arctic underwater shot showing the full intact body of a Greenland shark gliding in ultra slow motion beside icy blue sea crystals and glowing pale cold particles around its dark skin, strictly natural animal anatomy, no human organs, no text, no watermark --ar 9:16"
+      },
+      {
+        "img": "scene_02_shot_1.mp4",
+        "motion": "track",
+        "prompt": "Vertical 9:16 slow motion Arctic seafloor shot, the Greenland shark cruising effortlessly above cold water corals and abyssal rocks, authentic wildlife cinematography, no text, no watermark --ar 9:16"
+      }
+    ]
+  },
+  {
+    "id": "scene_03",
+    "title": "Cú bẻ lái bất ngờ (Mind-Blowing Twist)",
+    "narration": "Nhưng làm sao các nhà khoa học biết được tuổi thật của nó khi cá mập không có vòng gỗ như thân cây? Sự thật gây kinh ngạc nằm ngay trong thủy tinh thể mắt. Lớp protein trung tâm mắt được hình thành từ khi còn trong bụng mẹ và không đổi suốt đời, giúp định tuổi bằng đồng vị carbon.",
+    "shots": [
+      {
+        "img": "scene_03_shot_0.mp4",
+        "motion": "zoom_in",
+        "prompt": "Vertical 9:16 cinematic macro view diving smoothly toward the ancient eye of a Greenland shark underwater, glowing golden crystalline light rings reflecting subtly inside the lens, authentic wildlife cinematography, no text, no watermark --ar 9:16"
+      },
+      {
+        "img": "scene_03_shot_1.mp4",
+        "motion": "pull_back",
+        "prompt": "Vertical 9:16 dramatic Arctic Ocean shot pulling back from the shark eye into wide deep ocean abyss, faint historical light silhouettes drifting before fading into deep blue sea, no text, no watermark --ar 9:16"
+      }
+    ]
+  },
+  {
+    "id": "scene_04",
+    "title": "Kết nối vòng lặp (Seamless Loop Question)",
+    "narration": "Sống gần bốn trăm năm trong bóng tối băng giá và gần như mù lòa, loài cá mập này vẫn là kẻ săn mồi trầm lặng đầy bí ẩn của vùng cực. Nếu được sống yên ổn tới bốn thế kỷ, bạn có dám đổi lấy cuộc đời cô độc dưới đáy biển sâu như loài cá này không?",
+    "shots": [
+      {
+        "img": "scene_04_shot_0.mp4",
+        "motion": "tilt_up",
+        "prompt": "Vertical 9:16 wide underwater shot looking up from deep icy floor as the colossal Greenland shark ascends gracefully toward shimmering frozen sea ice ceiling above, dramatic sunbeams, no text, no watermark --ar 9:16"
+      },
+      {
+        "img": "scene_04_shot_1.mp4",
+        "motion": "pull_back",
+        "prompt": "Vertical 9:16 serene closing underwater shot, the ancient Greenland shark gliding smoothly away into dark abyssal Arctic blue depths until only swirling water particles remain, no text, no watermark --ar 9:16"
+      }
+    ]
+  }
+]

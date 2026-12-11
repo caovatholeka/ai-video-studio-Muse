@@ -1,0 +1,46 @@
+# ==========================================
+# Universal AI Video Studio (Muse2API Flows)
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & Secrets (TUYỆT ĐỐI KHÔNG ĐẨY LÊN GIT)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Muse2API Runtime Data (Cookie, Accounts, Tasks, Generated Media)
+tools/muse2api/data/*
+!tools/muse2api/data/.gitkeep
+tools/muse2api/*.log
+*.log
+
+# External TTS Virtualenvs & Weights
+tts/
+my_voice_lora/
+
+# Generated Projects & Media Assets
+projects/*
+!projects/.gitkeep
+video-studio/public/music/*
+!video-studio/public/music/.gitkeep
+
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.wav
+*.mp3
+*.flac
+*.zip
+temp/
+build/
+dist/
